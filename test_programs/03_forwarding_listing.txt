@@ -1,0 +1,20 @@
+# Test 3: forwarding (no stalls)
+# Output: R2 = 10, R3 = 5, R4 = 15, R5 = 42, Mem[0] = 42.
+#
+# Addr  Hex       Instruction
+   0  10010005          ADDI R1, R0, 5   # R1 = 5
+   1  00112000          ADD  R2, R1, R1  # R1 forwarded from MEM stage -> R2 = 10
+   2  01213000          SUB  R3, R2, R1  # R2 from MEM, R1 from WB -> R3 = 5
+   3  00124000          ADD  R4, R1, R2  # R1 from register file, R2 from WB -> R4 = 15
+   4  00345000          ADD  R5, R3, R4  # R5 = 20
+   5  10550001          ADDI R5, R5, 1   # R5 = 21
+   6  00555000          ADD  R5, R5, R5  # R5 = 42
+   7  21050000          SW   R5, 0(R0)   # store data forwarded -> Mem[0] = 42
+   8  50000008          HALT
+#
+# Expected final register values (non-zero):
+#   R1 = 0x00000005
+#   R2 = 0x0000000A
+#   R3 = 0x00000005
+#   R4 = 0x0000000F
+#   R5 = 0x0000002A

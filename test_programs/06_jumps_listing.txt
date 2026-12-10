@@ -1,0 +1,32 @@
+# Test 6: J, JAL, JR (1-cycle jump delay) and JR hazards
+# Output: R1 = 3, R2 = 7, R6 = 14, R7 = 5, R15 = 13; R9 is never written.
+#
+# Addr  Hex       Instruction
+   0  10010003          ADDI R1, R0, 3
+   1  40100000          JR   R1          # R1 still in EX -> stall 1 cycle, then jump to 3
+   2  10090063          ADDI R9, R0, 99  # skipped
+   3  10020007          ADDI R2, R0, 7
+   4  10030008          ADDI R3, R0, 8
+   5  40300000          JR   R3          # R3 forwarded from MEM -> jump to 8
+   6  10090062          ADDI R9, R0, 98  # skipped
+   7  10090061          ADDI R9, R0, 97  # skipped
+   8  10040028          ADDI R4, R0, 40
+   9  1005000E          ADDI R5, R0, 14
+  10  21450000          SW   R5, 0(R4)
+  11  20460000          LW   R6, 0(R4)   # R6 = 14
+  12  5100000E          JAL  proc        # call, R15 = 13
+  13  50000011          J    end         # after return
+  14  10070005  proc: ADDI R7, R0, 5
+  15  40F00000          JR   R15         # return to 13
+  16  10090060          ADDI R9, R0, 96  # skipped
+  17  50000011  end: HALT
+#
+# Expected final register values (non-zero):
+#   R1 = 0x00000003
+#   R2 = 0x00000007
+#   R3 = 0x00000008
+#   R4 = 0x00000028
+#   R5 = 0x0000000E
+#   R6 = 0x0000000E
+#   R7 = 0x00000005
+#   R15 = 0x0000000D

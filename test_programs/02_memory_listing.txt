@@ -1,0 +1,20 @@
+# Test 2: LW and SW
+# Input: none. Output: R3 = 7, R4 = 100, R5 = 107, Mem[100] = 7, Mem[101] = 100.
+#
+# Addr  Hex       Instruction
+   0  10010064          ADDI R1, R0, 100 # R1 = base address 100
+   1  10020007          ADDI R2, R0, 7
+   2  21120000          SW   R2, 0(R1)   # Mem[100] = 7
+   3  21110001          SW   R1, 1(R1)   # Mem[101] = 100
+   4  20130000          LW   R3, 0(R1)   # R3 = 7
+   5  20140001          LW   R4, 1(R1)   # R4 = 100
+   6  00345000          ADD  R5, R3, R4  # R5 = 107
+   7  2016FFFF          LW   R6, -1(R1)  # R6 = Mem[99] = 0
+   8  50000008          HALT
+#
+# Expected final register values (non-zero):
+#   R1 = 0x00000064
+#   R2 = 0x00000007
+#   R3 = 0x00000007
+#   R4 = 0x00000064
+#   R5 = 0x0000006B

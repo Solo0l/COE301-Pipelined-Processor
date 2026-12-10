@@ -1,0 +1,38 @@
+# Test 9: data from a data memory image + stack + nested calls
+# Data image (09_data_max_data.hex): Mem[0] = n = 6, Mem[1..6] = 12, -5, 40, 7, 40, 3
+# main calls max(R1 = address, R2 = n). max saves R15 on the stack and calls
+# bigger(a, b) for each element. Result stored at Mem[50]. Output: R5 = R6 = 40.
+#
+# Addr  Hex       Instruction
+   0  1C0E0000          LUI  R14, 0      # stack pointer SP = R14
+   1  15EE03E8          ORI  R14, R14, 1000 # SP = 1000 (stack grows down)
+   2  20020000          LW   R2, 0(R0)   # R2 = n
+   3  10010001          ADDI R1, R0, 1   # R1 = address of the first element
+   4  51000008          JAL  max
+   5  21050032          SW   R5, 50(R0)  # Mem[50] = max
+   6  20060032          LW   R6, 50(R0)  # R6 = 40
+   7  50000007          HALT
+   8  10EEFFFF  max: ADDI R14, R14, -1   # push R15
+   9  21EF0000          SW   R15, 0(R14)
+  10  20150000          LW   R5, 0(R1)   # R5 = first element
+  11  10110001  mloop: ADDI R1, R1, 1
+  12  1022FFFF          ADDI R2, R2, -1
+  13  30200004          BEQ  R2, R0, mdone
+  14  20130000          LW   R3, 0(R1)
+  15  51000014          JAL  bigger      # R5 = bigger(R5, R3)
+  16  5000000B          J    mloop
+  17  20EF0000  mdone: LW   R15, 0(R14)  # pop R15
+  18  10EE0001          ADDI R14, R14, 1
+  19  40F00000          JR   R15
+  20  02534000  bigger: SLT  R4, R5, R3  # R4 = (R5 < R3)
+  21  30400002          BEQ  R4, R0, keep
+  22  00305000          ADD  R5, R3, R0  # R5 = R3
+  23  40F00000  keep: JR   R15
+#
+# Expected final register values (non-zero):
+#   R1 = 0x00000007
+#   R3 = 0x00000003
+#   R5 = 0x00000028
+#   R6 = 0x00000028
+#   R14 = 0x000003E8
+#   R15 = 0x00000005

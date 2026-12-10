@@ -1,0 +1,32 @@
+# Test 4: load-use stalls (1 cycle each)
+# Output: R4 = 18, R7 = 1, R8 = 2, R11 = 4, R10 not written, Mem[41] = 9.
+#
+# Addr  Hex       Instruction
+   0  10010028          ADDI R1, R0, 40
+   1  10020009          ADDI R2, R0, 9
+   2  21120000          SW   R2, 0(R1)   # Mem[40] = 9
+   3  20130000          LW   R3, 0(R1)   # R3 = 9
+   4  00334000          ADD  R4, R3, R3  # stall 1 cycle -> R4 = 18
+   5  20150000          LW   R5, 0(R1)
+   6  21150001          SW   R5, 1(R1)   # stall (store data from LW) -> Mem[41] = 9
+   7  20160001          LW   R6, 1(R1)
+   8  31620003          BNE  R6, R2, skip1 # stall, not taken
+   9  10070001          ADDI R7, R0, 1
+  10  10080002          ADDI R8, R0, 2
+  11  20190000  skip1: LW   R9, 0(R1)
+  12  30920002          BEQ  R9, R2, skip2 # stall, taken
+  13  100A0003          ADDI R10, R0, 3  # flushed (never written)
+  14  100B0004  skip2: ADDI R11, R0, 4
+  15  5000000F          HALT
+#
+# Expected final register values (non-zero):
+#   R1 = 0x00000028
+#   R2 = 0x00000009
+#   R3 = 0x00000009
+#   R4 = 0x00000012
+#   R5 = 0x00000009
+#   R6 = 0x00000009
+#   R7 = 0x00000001
+#   R8 = 0x00000002
+#   R9 = 0x00000009
+#   R11 = 0x00000004

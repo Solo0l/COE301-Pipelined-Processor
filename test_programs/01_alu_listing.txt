@@ -1,0 +1,42 @@
+# Test 1: ALU instructions (R-type and I-type)
+# Input: none. Output: registers below.
+#
+# Addr  Hex       Instruction
+   0  10010005          ADDI R1, R0, 5   # R1 = 5
+   1  1002FFFF          ADDI R2, R0, -1  # R2 = 0xFFFFFFFF (sign extension)
+   2  1503FFFF          ORI  R3, R0, 0xFFFF # R3 = 0x0000FFFF (zero extension)
+   3  14248000          ANDI R4, R2, 0x8000 # R4 = 0x00008000
+   4  162500FF          XORI R5, R2, 0x00FF # R5 = 0xFFFFFF00
+   5  12260000          SLTI R6, R2, 0   # R6 = 1  (-1 < 0 signed)
+   6  1317FFFF          SLTIU R7, R1, -1 # R7 = 1  (5 < 0xFFFFFFFF unsigned)
+   7  1C081234          LUI  R8, 0x1234  # R8 = 0x12340000
+   8  15885678          ORI  R8, R8, 0x5678 # R8 = 0x12345678
+   9  18190004          SLL  R9, R1, 4   # R9 = 0x50
+  10  1A2A0004          SRA  R10, R2, 4  # R10 = 0xFFFFFFFF
+  11  192B001C          SRL  R11, R2, 28 # R11 = 0xF
+  12  1B8C0008          ROR  R12, R8, 8  # R12 = 0x78123456
+  13  0081D000          ADD  R13, R8, R1 # R13 = 0x1234567D
+  14  01D1E000          SUB  R14, R13, R1 # R14 = 0x12345678
+  15  02261000          SLT  R1, R2, R6  # R1 = 1  (-1 < 1 signed)
+  16  03263000          SLTU R3, R2, R6  # R3 = 0  (0xFFFFFFFF < 1 unsigned is false)
+  17  04854000          AND  R4, R8, R5  # R4 = 0x12345600
+  18  059B5000          OR   R5, R9, R11 # R5 = 0x5F
+  19  068E6000          XOR  R6, R8, R14 # R6 = 0
+  20  07007000          NOR  R7, R0, R0  # R7 = 0xFFFFFFFF
+  21  010E0000          SUB  R0, R0, R14 # write to R0 is ignored
+  22  0000F000          ADD  R15, R0, R0 # R15 = 0
+  23  50000017          HALT
+#
+# Expected final register values (non-zero):
+#   R1 = 0x00000001
+#   R2 = 0xFFFFFFFF
+#   R4 = 0x12345600
+#   R5 = 0x0000005F
+#   R7 = 0xFFFFFFFF
+#   R8 = 0x12345678
+#   R9 = 0x00000050
+#   R10 = 0xFFFFFFFF
+#   R11 = 0x0000000F
+#   R12 = 0x78123456
+#   R13 = 0x1234567D
+#   R14 = 0x12345678

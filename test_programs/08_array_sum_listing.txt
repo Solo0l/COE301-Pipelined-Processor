@@ -1,0 +1,35 @@
+# Test 8: array and procedure
+# main fills array[0..7] = 2*(i+3) = 6, 8, ..., 20 at address 100,
+# then calls sum(R1 = array address, R2 = number of elements).
+# sum returns the result in R5. Output: R5 = R6 = 104 (0x68).
+#
+# Addr  Hex       Instruction
+   0  10010064          ADDI R1, R0, 100 # R1 = array address
+   1  10020008          ADDI R2, R0, 8   # R2 = n = 8
+   2  10030000          ADDI R3, R0, 0   # R3 = i = 0
+   3  10340003  fill: ADDI R4, R3, 3     # R4 = i + 3
+   4  00444000          ADD  R4, R4, R4  # R4 = 2*(i+3)
+   5  21140000          SW   R4, 0(R1)   # array[i] = R4
+   6  10110001          ADDI R1, R1, 1   # next address
+   7  10330001          ADDI R3, R3, 1   # i++
+   8  3132FFFB          BNE  R3, R2, fill # loop while i != n
+   9  10010064          ADDI R1, R0, 100 # parameter 1: array address (R2 = n)
+  10  5100000D          JAL  sum         # call sum, R15 = return address
+  11  00506000          ADD  R6, R5, R0  # R6 = result
+  12  5000000C          HALT
+  13  10050000  sum: ADDI R5, R0, 0      # R5 = 0
+  14  20170000  sloop: LW   R7, 0(R1)    # R7 = array[k]
+  15  00575000          ADD  R5, R5, R7  # R5 += R7 (load-use stall)
+  16  10110001          ADDI R1, R1, 1   # next address
+  17  1022FFFF          ADDI R2, R2, -1  # n--
+  18  3120FFFC          BNE  R2, R0, sloop
+  19  40F00000          JR   R15         # return
+#
+# Expected final register values (non-zero):
+#   R1 = 0x0000006C
+#   R3 = 0x00000008
+#   R4 = 0x00000014
+#   R5 = 0x00000068
+#   R6 = 0x00000068
+#   R7 = 0x00000014
+#   R15 = 0x0000000B

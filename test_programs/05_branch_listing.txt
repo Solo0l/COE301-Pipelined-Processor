@@ -1,0 +1,26 @@
+# Test 5: branches taken and not taken, with dependencies
+# Output: R2 = 6 (loop 3+2+1), R5 = 1, R8 = 18; R3, R4, R7 are never written.
+#
+# Addr  Hex       Instruction
+   0  10010003          ADDI R1, R0, 3
+   1  10020000          ADDI R2, R0, 0
+   2  00212000  loop: ADD  R2, R2, R1    # R2 += R1
+   3  1011FFFF          ADDI R1, R1, -1
+   4  3110FFFE          BNE  R1, R0, loop # taken 2 times, then not taken
+   5  10060003          ADDI R6, R0, 3
+   6  30610007          BEQ  R6, R1, bad # not taken (3 != 0)
+   7  30100003          BEQ  R1, R0, ok1 # taken (R1 = 0)
+   8  10030001          ADDI R3, R0, 1   # flushed
+   9  10040001          ADDI R4, R0, 1   # flushed
+  10  10050001  ok1: ADDI R5, R0, 1
+  11  10060009          ADDI R6, R0, 9
+  12  31600002          BNE  R6, R0, ok2 # taken, R6 forwarded from MEM
+  13  10070001  bad: ADDI R7, R0, 1      # flushed
+  14  00668000  ok2: ADD  R8, R6, R6     # R8 = 18
+  15  5000000F          HALT
+#
+# Expected final register values (non-zero):
+#   R2 = 0x00000006
+#   R5 = 0x00000001
+#   R6 = 0x00000009
+#   R8 = 0x00000012

@@ -1,0 +1,14 @@
+# Test 7: R0 is always 0 and is never forwarded
+# Output: R1 = 0, R2 = 7, R3 = 7.
+#
+# Addr  Hex       Instruction
+   0  10000005          ADDI R0, R0, 5   # ignored
+   1  00001000          ADD  R1, R0, R0  # R1 = 0
+   2  10020007          ADDI R2, R0, 7
+   3  01020000          SUB  R0, R0, R2  # ignored (no write, no forwarding)
+   4  00023000          ADD  R3, R0, R2  # R3 = 7
+   5  50000005          HALT
+#
+# Expected final register values (non-zero):
+#   R2 = 0x00000007
+#   R3 = 0x00000007

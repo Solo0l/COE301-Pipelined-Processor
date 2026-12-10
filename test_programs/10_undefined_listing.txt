@@ -1,0 +1,28 @@
+# Test 10: undefined opcodes must act as NOP
+# Each .word has Rs=1, Rt=2, Rd=3, Imm=3, so a wrong decode would write R2/R3 or jump.
+# Output: only R1 = 5 and R4 = 9 are written.
+#
+# Addr  Hex       Instruction
+   0  10010005          ADDI R1, R0, 5
+   1  08123003          .word 0x08123003 # undefined opcode 0x08
+   2  0F123003          .word 0x0F123003 # undefined opcode 0x0F
+   3  11123003          .word 0x11123003 # undefined opcode 0x11
+   4  17123003          .word 0x17123003 # undefined opcode 0x17
+   5  1D123003          .word 0x1D123003 # undefined opcode 0x1D
+   6  1F123003          .word 0x1F123003 # undefined opcode 0x1F
+   7  22123003          .word 0x22123003 # undefined opcode 0x22
+   8  2F123003          .word 0x2F123003 # undefined opcode 0x2F
+   9  32123003          .word 0x32123003 # undefined opcode 0x32
+  10  3F123003          .word 0x3F123003 # undefined opcode 0x3F
+  11  41123003          .word 0x41123003 # undefined opcode 0x41
+  12  4F123003          .word 0x4F123003 # undefined opcode 0x4F
+  13  52123003          .word 0x52123003 # undefined opcode 0x52
+  14  5F123003          .word 0x5F123003 # undefined opcode 0x5F
+  15  60123003          .word 0x60123003 # undefined opcode 0x60
+  16  FF123003          .word 0xFF123003 # undefined opcode 0xFF
+  17  10040009          ADDI R4, R0, 9
+  18  50000012          HALT
+#
+# Expected final register values (non-zero):
+#   R1 = 0x00000005
+#   R4 = 0x00000009
